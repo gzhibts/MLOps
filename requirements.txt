@@ -1,0 +1,4 @@
+jupyterlab
+ipykernel
+boto3
+pandas
