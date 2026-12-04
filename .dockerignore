@@ -1,0 +1,15 @@
+.git/
+.venv/
+.env
+secretkeys.py
+
+__pycache__/
+.ipynb_checkpoints/
+*.ipynb
+*.pyc
+*.pkl
+
+data/
+artifacts/
+
+.DS_Store
