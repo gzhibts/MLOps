@@ -1,0 +1,40 @@
+{
+    "rows": [
+        {
+            "neighbourhood_cleansed": "Westminster",
+            "property_type": "Entire rental unit",
+            "room_type": "Entire home/apt",
+            "bathrooms": 1.0,
+            "bedrooms": 2.0,
+            "beds": 2.0,
+            "accommodates": 4,
+            "minimum_nights": 2,
+            "latitude": 51.5074,
+            "longitude": -0.1278
+        },
+        {
+            "neighbourhood_cleansed": "Camden",
+            "property_type": "Private room in rental unit",
+            "room_type": "Private room",
+            "bathrooms": 1.0,
+            "bedrooms": 1.0,
+            "beds": 1.0,
+            "accommodates": 2,
+            "minimum_nights": 1,
+            "latitude": 51.5390,
+            "longitude": -0.1426
+        },
+        {
+            "neighbourhood_cleansed": "Hackney",
+            "property_type": "Entire rental unit",
+            "room_type": "Entire home/apt",
+            "bathrooms": null,
+            "bedrooms": 3.0,
+            "beds": null,
+            "accommodates": 6,
+            "minimum_nights": 3,
+            "latitude": 51.5450,
+            "longitude": -0.0553
+        }
+    ]
+}
