@@ -1,4 +1,3 @@
-from pathlib import Path
 import os
 import pickle
 
@@ -17,7 +16,8 @@ import boto3
 from botocore.exceptions import BotoCoreError, ClientError
 from custom_transformers import GroupImputer
 
-BASE_DIR = Path(__file__).resolve().parent
+from airbnb_common import BASE_DIR, ARTIFACTS_DIR, FEATURES, MODEL_PATH
+
 LOCAL_PATH = BASE_DIR / "data" / "train.csv"
 S3_BUCKET = os.environ["S3_BUCKET"]
 S3_KEY = os.environ["S3_KEY"]
@@ -25,9 +25,6 @@ S3_KEY = os.environ["S3_KEY"]
 S3_ENDPOINT_URL = os.environ["S3_ENDPOINT_URL"]
 AWS_REGION = os.environ["AWS_DEFAULT_REGION"]
 
-ARTIFACTS_DIR = Path(
-    os.getenv('ARTIFACTS_DIR', str(BASE_DIR / 'artifacts'))
-)
 RANDOM_STATE = int(os.getenv("RANDOM_STATE", "42"))
 N_JOBS = int(os.getenv("N_JOBS", "-1"))
 
@@ -211,13 +208,14 @@ def evaluate_model(y_true, y_pred):
         'R2': r2_score(y_true, y_pred)
     }
 
-def save_artifacts(pipeline, X_test, y_test, output_dir):
+def save_artifacts(pipeline, X_test, y_test, output_dir, model_path):
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    model_path.parent.mkdir(parents=True, exist_ok=True)
 
     assert X_test.index.equals(y_test.index)
 
-    with (output_dir / 'model.pkl').open('wb') as file:
+    with model_path.open('wb') as file:
         pickle.dump(pipeline, file)
 
     X_test.to_csv(
@@ -230,11 +228,8 @@ def save_artifacts(pipeline, X_test, y_test, output_dir):
         index=False
     )
 
-    print(
-        'Сохранены model.pkl, X_test.csv и y_test.csv в:',
-        output_dir
-    )
-
+    print(f'Модель сохранена в: {model_path}')
+    print(f'Тестовые данные сохранены в: {output_dir}')
 
 def main():
 
@@ -256,7 +251,7 @@ def main():
     assert (df['price'] > 0).all()
     assert not df.duplicated().any()
 
-    X = df.drop(columns=['price', "snapshot_date", "listing_id"]).copy()
+    X = df[FEATURES].copy()
     y = df['price'].copy()
 
     print('Размер X:', X.shape)
@@ -292,11 +287,12 @@ def main():
 
 
     save_artifacts(
-        best_pipeline,
-        X_test,
-        y_test,
-        ARTIFACTS_DIR
-    )
+    pipeline=best_pipeline,
+    X_test=X_test,
+    y_test=y_test,
+    output_dir=ARTIFACTS_DIR,
+    model_path=MODEL_PATH
+)
 
     print('Обучение успешно завершено')
 

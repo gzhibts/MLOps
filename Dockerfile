@@ -8,5 +8,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY train.py .
 COPY custom_transformers.py .
+COPY airbnb_common.py .
 
 CMD ["python", "-u", "train.py"]
