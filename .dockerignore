@@ -13,3 +13,8 @@ data/
 artifacts/
 
 .DS_Store
+
+# MLflow
+mlflow.db*
+mlruns/
+mlartifacts/
