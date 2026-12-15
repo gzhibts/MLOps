@@ -237,3 +237,9 @@ mlflow.db-wal
 mlflow.db-shm
 mlruns/
 mlartifacts/
+
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/

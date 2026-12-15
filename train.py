@@ -19,17 +19,20 @@ from custom_transformers import GroupImputer
 from airbnb_common import BASE_DIR, ARTIFACTS_DIR, FEATURES, MODEL_PATH
 
 LOCAL_PATH = BASE_DIR / "data" / "train.csv"
-S3_BUCKET = os.environ["S3_BUCKET"]
-S3_KEY = os.environ["S3_KEY"]
+S3_BUCKET = os.getenv("S3_BUCKET")
+S3_KEY = os.getenv("S3_KEY")
 
-S3_ENDPOINT_URL = os.environ["S3_ENDPOINT_URL"]
-AWS_REGION = os.environ["AWS_DEFAULT_REGION"]
+S3_ENDPOINT_URL = os.getenv("S3_ENDPOINT_URL")
+AWS_REGION = os.getenv("AWS_DEFAULT_REGION")
 
 RANDOM_STATE = int(os.getenv("RANDOM_STATE", "42"))
 N_JOBS = int(os.getenv("N_JOBS", "-1"))
 
 def read_s3_csv(bucket, key):
 
+    if not bucket or not key:
+        raise OSError("Не заданы параметры подключения к S3")
+    
     s3 = boto3.client(
         "s3",
         endpoint_url=S3_ENDPOINT_URL,
@@ -80,6 +83,34 @@ def read_data(bucket, key, local_path=None):
         print(f"Данные сохранены в {local_path}")
 
     return df
+
+def validate_data(df):
+
+    assert df['listing_id'].is_unique, 'Неуникальные ID'
+    assert df['price'].notna().all(), 'Пропуски в price'
+    assert (df['price'] > 0).all(), 'Некорректная цена'
+    assert not df.duplicated().any(), 'Дубликаты строк'
+
+def prepare_features(df):
+
+    X = df[FEATURES].copy()
+    y = df['price'].copy()
+
+    return X, y
+
+def split_data(X, y, state=RANDOM_STATE):
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y,
+        test_size=0.2,
+        shuffle=True,
+        random_state=state
+    )
+
+    assert set(X_train.index).isdisjoint(X_test.index)
+    assert len(X_train) + len(X_test) == len(X)
+
+    return X_train, X_test, y_train, y_test
 
 def build_pipeline(state =RANDOM_STATE):
 
@@ -246,18 +277,11 @@ def main():
     print(f"Загружено объектов: {len(df)}")
     print(f"Количество столбцов: {df.shape[1]}")
 
-    assert df['listing_id'].is_unique
-    assert df['price'].notna().all()
-    assert (df['price'] > 0).all()
-    assert not df.duplicated().any()
+    validate_data(df)
 
-    X = df[FEATURES].copy()
-    y = df['price'].copy()
+    X, y = prepare_features(df)
 
-    print('Размер X:', X.shape)
-
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, shuffle=True, random_state=state)
+    X_train, X_test, y_train, y_test = split_data(X, y)
 
 
     print('train / test:', len(X_train), len(X_test))
