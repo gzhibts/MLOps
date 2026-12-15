@@ -179,3 +179,7 @@ docker compose down
 ```bash
 docker compose down --volumes
 ```
+
+## GitHub Actions 
+
+В проекте настроена автоматическая проверка тестов с использованием GitHub Actions.
