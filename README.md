@@ -14,6 +14,8 @@ HSE MLOps course homeworks
 - `app.py` — FastAPI-приложение для получения предсказаний.
 - `airbnb_common.py` — общие параметры обучения и инференса.
 - `custom_transformers.py` — кастомные трансформеры Pipeline.
+- `03_mlflow.ipynb` - ноутбук с примером MLFlow
+- папка `tests\` сожержит файлы с тестами
 
 ## Установка
 
@@ -77,6 +79,13 @@ docker compose up --build
 
 При старте API модель загружается в память через `lifespan`.
 Повторное обучение внутри API не выполняется.
+
+Для запуска тестов нужно выполнить команду в директории проекта
+
+```bash
+pip install -r requirements.txt
+pytest
+```
 
 ## Проверка работы сервисов
 
