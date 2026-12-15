@@ -183,3 +183,7 @@ docker compose down --volumes
 ## GitHub Actions 
 
 В проекте настроена автоматическая проверка тестов с использованием GitHub Actions.
+Workflow запускается:
+- при push в основную ветку main;
+- при создании и обновлении pull request;
+- вручную через вкладку Actions.
